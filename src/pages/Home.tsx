@@ -1,230 +1,231 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { cars, listings, listingCar, listingTrim } from '../data/cars'
+import { cars, listings, priceFa, faNum } from '../data/cars'
 import ListingCard from '../components/ListingCard'
 
-function SectionHead({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <div className="mb-4">
-      <h2 className="text-[24px] font-medium tracking-tight text-white">{title}</h2>
-      {sub && <p className="mt-0.5 text-[12px] text-slate-500">{sub}</p>}
-    </div>
-  )
+function preload(carSlug: string) {
+  for (const id of ['white', 'black', 'titanium']) {
+    const img = new Image()
+    img.src = `/cars/photos/${carSlug}-${id}.jpg`
+  }
 }
 
-const byId = (id: string) => listings.find((l) => l.id === id)!
-const bySlug = (slug: string) => listings.filter((l) => l.carSlug === slug)
-const pick = (ids: string[]) => ids.map(byId).filter(Boolean)
-
 export default function Home() {
-  const [query, setQuery] = useState('')
-  const searching = query.trim().length > 0
+  const [featSlug, setFeatSlug] = useState('peugeot-207')
+  const [featColor, setFeatColor] = useState(0)
+  const [showAll, setShowAll] = useState(false)
 
-  const shown = useMemo(() => {
-    if (!searching) return listings.filter((l) => l.tags.includes('new'))
-    const q = query.trim()
-    return listings.filter((l) => {
-      const car = listingCar(l)
-      const trim = listingTrim(l)
-      return `${car.name} ${trim.name} ${l.city} ${l.seller.name}`.includes(q)
-    })
-  }, [query, searching])
+  const featCar = cars.find((c) => c.slug === featSlug) ?? cars[0]
+  const featPaint = featCar.colors[featColor] ?? featCar.colors[0]
 
-  const featured1 = byId('l4')
-  const featured2 = byId('l5')
-  const drops = listings.filter((l) => l.tags.includes('drop'))
-  const lowkm = listings.filter((l) => l.tags.includes('lowkm')).slice(0, 3)
-  const classics = bySlug('peugeot-405')
-  const hatchbacks = bySlug('peugeot-207').slice(0, 3)
-  const sedans = pick(['l6', 'l10', 'l14'])
-  const peugeotMix = pick(['l13', 'l7', 'l2'])
-  const denaAll = bySlug('dena-plus')
-  const taraAll = pick(['l3', 'l4', 'l10'])
+  useEffect(() => {
+    preload(featSlug)
+  }, [featSlug])
 
-  const scrollToListings = () =>
-    document.getElementById('listings')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-
-  const grid = (list: typeof listings) => (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {list.map((l) => (
-        <ListingCard key={l.id} listing={l} />
-      ))}
-    </div>
-  )
+  const visibleListings = showAll ? listings : listings.slice(0, 9)
 
   return (
     <div>
-      {/* ============ HERO (کلون مرجع: تیتر وسط‌چین + سرچ کپسولی) ============ */}
-      <section className="relative overflow-hidden">
-        <div className="pointer-events-none absolute left-1/2 top-[-140px] h-80 w-[760px] -translate-x-1/2 rounded-full bg-emerald-300/[0.07] blur-[110px]" />
-        <div className="relative mx-auto max-w-3xl px-4 pb-6 pt-14 text-center sm:pt-16">
-          <p className="text-[11px] font-bold tracking-[0.35em] text-slate-500">
-            ایران | خرید و فروش خودروهای داخلی
-          </p>
-          <h1 className="mt-4 text-4xl font-bold tracking-tight text-white sm:text-5xl">ماشین‌های داخلی</h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-8 text-slate-400">
-            پژو ۲۰۷، پژو ۴۰۵، دنا پلاس و تارا — مشخصات کامل هر تیپ و تاریخچهٔ هر خودرو، در یک نمایشگاه
-          </p>
+      {/* ===== hero ===== */}
+      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6 lg:pt-14">
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.25fr]">
+          <div>
+            <span className="chip !border-accent/40 !bg-accent/10 !text-accent-soft">🚗 نمایشگاه ماشین‌های ملی ایران</span>
+            <h1 className="mt-4 font-display text-5xl leading-[1.15] text-white sm:text-6xl">
+              ماشینت رو با
+              <span className="block bg-gradient-to-l from-accent to-accent-soft bg-clip-text text-transparent">
+                رنگ واقعی
+              </span>
+              خودش ببین
+            </h1>
+            <p className="mt-4 max-w-md text-[15px] leading-8 text-slate-400">
+              پژو ۲۰۷، پژو ۴۰۵، دنا پلاس و تارا — هر ماشین در سه رنگ کارخانه‌ای با عکس واقعی خودش.
+              روی هر رنگ کلیک کن، عکس واقعی‌ش رو ببین و توی استودیو کاستومش کن.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href="#listings" className="btn-primary !px-6 !py-3">مشاهده آگهی‌ها ↓</a>
+              <Link to="/studio" className="btn-ghost !px-6 !py-3">🎨 ورود به استودیو</Link>
+            </div>
+            <div className="mt-8 flex flex-wrap gap-6 text-center">
+              <div>
+                <p className="font-display text-2xl text-white">{faNum(4)}</p>
+                <p className="text-[11px] text-slate-500">ماشین محبوب ملی</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl text-white">{faNum(3)}×{faNum(4)}</p>
+                <p className="text-[11px] text-slate-500">عکس رنگ واقعی</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl text-white">{faNum(6)}</p>
+                <p className="text-[11px] text-slate-500">رینگ واقعی بازار</p>
+              </div>
+              <div>
+                <p className="font-display text-2xl text-white">{faNum(listings.length)}</p>
+                <p className="text-[11px] text-slate-500">آگهی فروش تازه</p>
+              </div>
+            </div>
+          </div>
 
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              scrollToListings()
-            }}
-            className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] p-1.5 pl-1.5 pr-4 backdrop-blur transition focus-within:border-white/35"
-          >
-            <span className="shrink-0 text-slate-400">🔍</span>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="جستجو در آگهی‌ها… مثلاً تارا یا تهران"
-              className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-slate-500"
-            />
-            <button type="submit" className="btn-solid shrink-0 !px-5 !py-2 !text-[13px]">
-              جستجو
-            </button>
-          </form>
-
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
-            {['همه آگهی‌ها', ...cars.map((c) => c.name), 'تهران'].map((label) => {
-              const active = label === 'همه آگهی‌ها' ? !searching : query === label
-              return (
-                <button
-                  key={label}
-                  onClick={() => {
-                    setQuery(label === 'همه آگهی‌ها' ? '' : label)
-                    scrollToListings()
-                  }}
-                  className={`rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition ${
-                    active
-                      ? 'border-white bg-white text-slate-900'
-                      : 'border-white/15 bg-white/[0.03] text-slate-300 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {label}
-                </button>
-              )
-            })}
+          {/* interactive showcase */}
+          <div className="panel overflow-hidden">
+            <div className="relative">
+              <img
+                key={featPaint.src}
+                src={featPaint.src}
+                alt={`${featCar.name} ${featPaint.name}`}
+                draggable={false}
+                className="fade-in aspect-[2/1] w-full object-cover"
+              />
+              <span className="absolute right-3 top-3 rounded-full bg-black/60 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
+                {featCar.name} — {featPaint.name}
+              </span>
+              <span className="absolute left-3 top-3 rounded-full bg-accent px-3 py-1.5 text-[11px] font-extrabold text-white shadow-glow">
+                عکس واقعی
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 p-3">
+              <div className="flex gap-1.5">
+                {cars.map((c) => (
+                  <button
+                    key={c.slug}
+                    onClick={() => { setFeatSlug(c.slug); setFeatColor(0) }}
+                    className={`rounded-full px-3 py-1.5 text-[12px] font-bold transition ${
+                      c.slug === featSlug
+                        ? 'bg-white text-slate-900'
+                        : 'border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10'
+                    }`}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+              <div className="ms-auto flex items-center gap-1.5">
+                {featCar.colors.map((p, i) => (
+                  <button
+                    key={p.id}
+                    title={p.name}
+                    onClick={() => setFeatColor(i)}
+                    className={`h-9 w-9 rounded-full border-2 transition ${
+                      i === featColor
+                        ? 'scale-110 border-accent shadow-[0_0_0_3px_rgba(255,106,0,0.35)]'
+                        : 'border-white/25 hover:scale-105 hover:border-white/50'
+                    }`}
+                    style={{ background: `linear-gradient(135deg, ${p.hex} 55%, rgba(255,255,255,0.35), ${p.hex})` }}
+                  />
+                ))}
+                <span className="ms-1 text-[12px] font-bold text-slate-300">{featPaint.name}</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* ============ SECTIONS ============ */}
-      <div className="mx-auto max-w-6xl space-y-14 px-4 pb-20 pt-8 sm:px-6">
-        {/* New arrivals */}
-        <section id="listings" className="scroll-mt-24">
-          <SectionHead
-            title={searching ? `نتایج جستجو برای «${query.trim()}»` : 'تازه‌ترین آگهی‌ها'}
-            sub={searching ? `${shown.length} آگهی پیدا شد` : undefined}
-          />
-          {shown.length === 0 ? (
-            <div className="card p-10 text-center">
-              <p className="text-3xl">🔍</p>
-              <p className="mt-3 font-bold text-white">آگهی‌ای پیدا نشد</p>
-              <p className="mt-1 text-sm text-slate-500">عبارت دیگری امتحان کن؛ مثلاً نام مدل یا شهر.</p>
-              <button onClick={() => setQuery('')} className="btn-pill mt-4">
-                مشاهده همه آگهی‌ها
-              </button>
-            </div>
-          ) : (
-            grid(shown)
-          )}
-        </section>
-
-        {/* Featured #1 */}
-        <section>
-          <SectionHead title="ویژه" />
-          <ListingCard listing={featured1} wide />
-        </section>
-
-        {/* Price drop */}
-        <section>
-          <SectionHead title="کاهش قیمت" sub="آگهی‌هایی که تازه ارزان‌تر شدن" />
-          {grid(drops)}
-        </section>
-
-        {/* Low mileage */}
-        <section>
-          <SectionHead title="کم‌کارکرد" sub="خشک و کم‌استهلاک، مثل روز اول" />
-          {grid(lowkm)}
-        </section>
-
-        {/* Featured #2 */}
-        <section>
-          <SectionHead title="ویژه" />
-          <ListingCard listing={featured2} wide />
-        </section>
-
-        {/* Studio banner */}
-        <section>
-          <div className="card group grid overflow-hidden rounded-2xl md:grid-cols-[1fr_1.35fr]">
-            <div className="order-2 flex flex-col justify-center p-7 md:order-1">
-              <span className="chip w-fit !border-accent/40 !bg-accent/15 !text-accent-soft">🎨 استودیو سفارشی‌سازی</span>
-              <h3 className="mt-4 text-2xl font-black leading-snug text-white">
-                ماشینت رو
-                <br />
-                به سبک خودت بساز
-              </h3>
-              <p className="mt-3 max-w-sm text-[13px] leading-7 text-slate-400">
-                رنگ براق، متالیک و مشکی مات، رینگ‌های اسپرت و توری و شیشه دودی — زنده روی عکس واقعی
-                ماشین اعمال می‌شه و همون لحظه می‌بینی چه شکلی می‌شه!
-              </p>
-              <div>
-                <Link to="/studio" className="btn-red mt-5 !px-6 !py-2.5">
-                  شروع سفارشی‌سازی ←
-                </Link>
-              </div>
-            </div>
-            <div className="relative order-1 min-h-56 bg-[radial-gradient(ellipse_75%_90%_at_50%_66%,rgba(255,255,255,0.08),transparent_70%)] md:order-2 md:min-h-full">
-              <img
-                src="/cars/peugeot-207-cut.png"
-                alt="پژو ۲۰۷"
-                className="absolute inset-0 h-full w-full object-contain p-8 drop-shadow-[0_22px_28px_rgba(0,0,0,0.65)] transition duration-700 group-hover:scale-[1.03]"
-                style={{ objectPosition: 'center 58%' }}
-              />
-              <span className="absolute bottom-4 right-4 rounded-lg bg-black/55 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
-                پژو ۲۰۷ — آمادهٔ کاستوم 🔥
-              </span>
-            </div>
+      {/* ===== cars ===== */}
+      <section id="cars" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-16 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-3xl text-white sm:text-4xl">ماشین‌ها</h2>
+            <p className="mt-1.5 text-sm text-slate-400">چهار ستارهٔ جاده‌های ایران — روی هرکدوم کلیک کن، رنگ‌های واقعی‌ش رو ببین.</p>
           </div>
-        </section>
+          <Link to="/studio" className="btn-ghost !py-2 text-sm">🎨 کاستوم در استودیو</Link>
+        </div>
 
-        {/* Classic */}
-        <section>
-          <SectionHead title="کلاسیک‌های ماندگار" sub="پژو ۴۰۵؛ افسانهٔ جاده‌های ایران" />
-          {grid(classics)}
-        </section>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          {cars.map((car) => {
+            const minPrice = Math.min(...car.trims.map((t) => t.price))
+            return (
+              <article key={car.slug} className="panel group overflow-hidden transition hover:border-accent/50">
+                <Link to={`/car/${car.slug}`} className="block">
+                  <div className="relative bg-gradient-to-b from-ink-600 via-ink-800 to-ink-900 px-4 pt-6">
+                    <img
+                      src={car.darkPhoto}
+                      alt={car.name}
+                      loading="lazy"
+                      draggable={false}
+                      className="aspect-[16/9] w-full object-contain transition duration-500 group-hover:scale-[1.05]"
+                    />
+                    <span className="absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+                      {car.bodyStyle === 'hatchback' ? 'هاچ‌بک' : 'سدان'}
+                    </span>
+                  </div>
+                </Link>
+                <div className="p-4">
+                  <Link to={`/car/${car.slug}`} className="transition hover:text-accent-soft">
+                    <h3 className="font-display text-xl text-white">{car.name}</h3>
+                  </Link>
+                  <p className="mt-1 truncate text-[12px] text-slate-400">{car.tagline}</p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="flex gap-1">
+                      {car.colors.map((p) => (
+                        <span
+                          key={p.id}
+                          title={p.name}
+                          className="inline-block h-4 w-4 rounded-full border border-white/25"
+                          style={{ background: `linear-gradient(135deg, ${p.hex} 55%, rgba(255,255,255,0.35), ${p.hex})` }}
+                        />
+                      ))}
+                    </span>
+                    <span className="text-[11px] text-slate-500">از <b className="text-slate-200">{priceFa(minPrice)}</b></span>
+                  </div>
+                  <Link to={`/car/${car.slug}`} className="btn-primary mt-4 w-full !py-2.5">
+                    مشاهده و رنگ‌ها ←
+                  </Link>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
 
-        {/* Hatchbacks */}
-        <section>
-          <SectionHead title="هاچ‌بک‌ها" sub="کوچک، چابک و جوان‌پسند" />
-          {grid(hatchbacks)}
-        </section>
+      {/* ===== features ===== */}
+      <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            { icon: '📸', title: 'عکس واقعی هر رنگ', desc: 'سفید، مشکی آبنوس و نقره‌ای تیتانیوم — هر رنگ، عکس واقعی خودِ ماشینه؛ نه رنگ دیجیتالی.' },
+            { icon: '🛞', title: 'رینگ‌های واقعی بازار', desc: 'شش مدل رینگ پرفروش بازار ایران با عکس واقعی و قیمت دست کامل تقریبی.' },
+            { icon: '📋', title: 'مشخصات و تاریخچه کامل', desc: 'مشخصات فنی همه تیپ‌ها، امکانات و داستان ورود هر ماشین به ایران.' },
+          ].map((f) => (
+            <div key={f.title} className="panel p-5">
+              <span className="text-3xl">{f.icon}</span>
+              <h3 className="mt-3 text-[15px] font-extrabold text-white">{f.title}</h3>
+              <p className="mt-1.5 text-[13px] leading-7 text-slate-400">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-        {/* National sedans */}
-        <section>
-          <SectionHead title="سدان‌های ملی" sub="دنا پلاس و تارا" />
-          {grid(sedans)}
-        </section>
+      {/* ===== listings ===== */}
+      <section id="listings" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-4 pt-16 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-3xl text-white sm:text-4xl">آگهی‌های فروش</h2>
+            <p className="mt-1.5 text-sm text-slate-400">عکس هر آگهی، ماشینِ همون رنگه — سفید رو سفید، مشکی رو مشکی ببین.</p>
+          </div>
+          <button onClick={() => setShowAll((v) => !v)} className="btn-ghost !py-2 text-sm">
+            {showAll ? 'نمایش کمتر ↑' : `همه آگهی‌ها (${faNum(listings.length)}) ↓`}
+          </button>
+        </div>
 
-        {/* Peugeot */}
-        <section>
-          <SectionHead title="پژو" />
-          {grid(peugeotMix)}
-        </section>
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleListings.map((l) => (
+            <ListingCard key={l.id} listing={l} />
+          ))}
+        </div>
+      </section>
 
-        {/* Dena Plus */}
-        <section>
-          <SectionHead title="دنا پلاس" />
-          {grid(denaAll)}
-        </section>
-
-        {/* Tara */}
-        <section>
-          <SectionHead title="تارا" />
-          {grid(taraAll)}
-        </section>
-      </div>
+      {/* ===== CTA ===== */}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-l from-accent-deep via-accent to-accent-soft p-8 shadow-glow sm:p-10">
+          <span className="pointer-events-none absolute -left-6 -top-10 select-none text-[11rem] opacity-20">🎨</span>
+          <h2 className="relative font-display text-3xl text-white sm:text-4xl">ترکیب رویایی‌ت رو بساز</h2>
+          <p className="relative mt-2 max-w-xl text-[14px] leading-8 text-white/85">
+            رنگ واقعی ماشین + رینگ واقعی بازار + اسم ترکیب خودت؛ خروجی PNG بگیر و ذخیره کن.
+          </p>
+          <Link to="/studio" className="btn relative mt-5 bg-white !px-7 !py-3 text-accent-deep shadow-card transition hover:brightness-95">
+            شروع کاستوم ←
+          </Link>
+        </div>
+      </section>
     </div>
   )
 }

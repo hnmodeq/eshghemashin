@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { cars, getCar, listings, priceFa, faNum } from '../data/cars'
 import ListingCard from '../components/ListingCard'
-import CarPaintPhoto, { preloadPaints } from '../components/CarPaintPhoto'
 
 const SPECS: { key: keyof (typeof cars)[0]['trims'][0]; label: string }[] = [
   { key: 'engine', label: 'موتور' },
@@ -27,8 +26,16 @@ export default function CarDetail() {
     (car?.trims.length ?? 1) - 1,
   )
   const [trimIdx, setTrimIdx] = useState(initialTrim)
-  const [paintIdx, setPaintIdx] = useState(0)
-  useEffect(() => { if (car) preloadPaints(car) }, [car])
+  const [colorIdx, setColorIdx] = useState(0)
+
+  // preload the other real color photos for instant swapping
+  useEffect(() => {
+    if (!car) return
+    for (const c of car.colors) {
+      const img = new Image()
+      img.src = c.src ?? ''
+    }
+  }, [car])
 
   const relatedListings = useMemo(
     () => (car ? listings.filter((l) => l.carSlug === car.slug) : []),
@@ -39,7 +46,7 @@ export default function CarDetail() {
 
   const trim = car.trims[trimIdx]
   const listingForTrim = relatedListings.find((l) => l.trimIndex === trimIdx) ?? relatedListings[0]
-  const paint = car.colors[paintIdx] ?? car.colors[0]
+  const paint = car.colors[colorIdx] ?? car.colors[0]
   const similar = listings.filter((l) => l.carSlug !== car.slug).slice(0, 3)
 
   return (
@@ -48,7 +55,7 @@ export default function CarDetail() {
       <nav className="flex flex-wrap items-center gap-1.5 text-[13px] text-slate-500">
         <Link to="/" className="transition hover:text-white">خانه</Link>
         <span>‹</span>
-        <Link to="/#listings" className="transition hover:text-white">آگهی‌ها</Link>
+        <a href="/#listings" className="transition hover:text-white">آگهی‌ها</a>
         <span>‹</span>
         <span className="font-bold text-slate-200">{car.name}</span>
       </nav>
@@ -56,8 +63,8 @@ export default function CarDetail() {
       {/* title */}
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-white sm:text-4xl">{trim.name}</h1>
-          <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
+          <h1 className="font-display text-4xl tracking-wide text-white sm:text-5xl">{car.name}</h1>
+          <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-400">
             <span>📍 {listingForTrim?.city ?? 'تهران'}</span>
             <span>·</span>
             <span>{car.tagline}</span>
@@ -68,7 +75,7 @@ export default function CarDetail() {
             <span className="chip">📅 در ایران: {car.yearsInIran}</span>
           </div>
         </div>
-        <Link to={`/studio?car=${car.slug}`} className="btn-red !px-5 !py-2.5">
+        <Link to={`/studio?car=${car.slug}`} className="btn-primary !px-5 !py-2.5">
           🎨 کاستوم کن
         </Link>
       </div>
@@ -76,44 +83,74 @@ export default function CarDetail() {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
         {/* ===== main column ===== */}
         <div className="space-y-6">
-          {/* real factory-color photo (PNG swap) */}
-          <div className="card overflow-hidden">
+          {/* real color gallery */}
+          <div className="panel overflow-hidden">
             <div className="relative">
-              <CarPaintPhoto car={car} src={paint.src ?? car.side.src} />
-              <span className="absolute right-4 top-4 rounded-md bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
-                {paint.name}
+              <img
+                key={paint.src}
+                src={paint.src}
+                alt={`${car.name} ${paint.name}`}
+                draggable={false}
+                className="fade-in aspect-[2/1] w-full object-cover"
+              />
+              <span className="absolute right-4 top-4 rounded-full bg-black/60 px-3 py-1.5 text-xs font-bold text-white backdrop-blur">
+                {car.name} — {paint.name}
               </span>
+              <span className="absolute left-4 top-4 rounded-full bg-accent px-3 py-1.5 text-[11px] font-extrabold text-white shadow-glow">
+                عکس واقعی
+              </span>
+              {/* color pills */}
+              <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2 px-3">
+                {car.colors.map((p, i) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setColorIdx(i)}
+                    className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[12px] font-extrabold backdrop-blur transition ${
+                      i === colorIdx
+                        ? 'bg-accent text-white shadow-glow'
+                        : 'bg-black/60 text-white hover:bg-black/80'
+                    }`}
+                  >
+                    <span
+                      className="inline-block h-3.5 w-3.5 rounded-full border border-white/50"
+                      style={{ background: `linear-gradient(135deg, ${p.hex} 55%, rgba(255,255,255,0.35), ${p.hex})` }}
+                    />
+                    {p.name}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2 p-3">
+            {/* thumbnails */}
+            <div className="grid grid-cols-3 gap-2 p-3">
               {car.colors.map((p, i) => (
                 <button
-                  key={p.hex}
-                  onClick={() => setPaintIdx(i)}
-                  title={p.name}
-                  className={`h-10 w-10 shrink-0 rounded-full border-2 transition ${
-                    i === paintIdx
-                      ? 'scale-110 border-accent shadow-[0_0_0_3px_rgba(230,57,70,0.3)]'
-                      : 'border-white/25 hover:scale-105 hover:border-white/50'
+                  key={p.id}
+                  onClick={() => setColorIdx(i)}
+                  className={`overflow-hidden rounded-xl transition ${
+                    i === colorIdx ? 'ring-2 ring-accent ring-offset-2 ring-offset-ink-800' : 'opacity-70 hover:opacity-100'
                   }`}
-                  style={{ background: `linear-gradient(135deg, ${p.hex} 55%, rgba(255,255,255,0.35), ${p.hex})` }}
-                />
+                >
+                  <img src={p.src} alt={p.name} loading="lazy" draggable={false} className="aspect-[2/1] w-full object-cover" />
+                </button>
               ))}
-              <span className="mr-2 shrink-0 text-xs text-slate-500">
-                رنگ بدنه: <b className="text-slate-200">{paint.name}</b>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 px-4 pb-4">
+              <span className="text-xs text-slate-500">
+                رنگ بدنه: <b className="text-slate-200">{paint.name}</b> — عکس واقعی همین رنگ
               </span>
-              <Link to={`/studio?car=${car.slug}`} className="btn-outline ms-auto !py-1.5 !text-[12px]">
+              <Link to={`/studio?car=${car.slug}`} className="btn-ghost ms-auto !px-3.5 !py-1.5 !text-[12px]">
                 🎨 مشاهده رنگ‌ها در استودیو ←
               </Link>
             </div>
           </div>
 
           {/* description */}
-          <div className="card p-6">
-            <h2 className="text-lg font-black text-white">دربارهٔ این خودرو</h2>
+          <div className="panel p-6">
+            <h2 className="font-display text-2xl text-white">دربارهٔ این خودرو</h2>
             <p className="mt-3 text-[15px] leading-9 text-slate-300">{car.description}</p>
             <ul className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
               {car.highlights.map((h) => (
-                <li key={h} className="flex gap-2 rounded-xl bg-white/[0.03] px-3 py-2.5">
+                <li key={h} className="flex gap-2 rounded-2xl bg-white/[0.03] px-3 py-2.5">
                   <span className="text-accent-soft">✦</span>
                   <span className="leading-6">{h}</span>
                 </li>
@@ -122,8 +159,8 @@ export default function CarDetail() {
           </div>
 
           {/* specs per trim */}
-          <div className="card p-6">
-            <h2 className="text-lg font-black text-white">مشخصات کامل تیپ‌ها</h2>
+          <div className="panel p-6">
+            <h2 className="font-display text-2xl text-white">مشخصات کامل تیپ‌ها</h2>
             <p className="mt-1 text-sm text-slate-500">تیپ موردنظرت را انتخاب کن؛ همهٔ مشخصات فنی‌اش اینجاست.</p>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -169,8 +206,8 @@ export default function CarDetail() {
           </div>
 
           {/* history */}
-          <div className="card p-6" id="history">
-            <h2 className="text-lg font-black text-white">تاریخچهٔ {car.name}</h2>
+          <div className="panel p-6" id="history">
+            <h2 className="font-display text-2xl text-white">تاریخچهٔ {car.name}</h2>
             <p className="mt-1 text-sm text-slate-500">
               از بدو تولد در {car.origin.split('—')[0].trim()} تا رسیدن به جاده‌های ایران.
             </p>
@@ -179,7 +216,7 @@ export default function CarDetail() {
               <div className="space-y-4">
                 {car.history.map((ev, i) => (
                   <div key={`${ev.year}-${i}`} className="relative flex gap-4">
-                    <span className="z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-accent bg-[#121614] text-[13px] font-black text-accent-soft">
+                    <span className="z-10 grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-accent bg-ink-800 text-[13px] font-black text-accent-soft">
                       {i + 1}
                     </span>
                     <div className="flex-1 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20">
@@ -196,7 +233,7 @@ export default function CarDetail() {
 
         {/* ===== aside ===== */}
         <aside className="space-y-4 lg:sticky lg:top-20">
-          <div className="card p-5">
+          <div className="panel p-5">
             <p className="text-xs font-bold text-slate-500">قیمت {trim.name}</p>
             <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
               {listingForTrim?.trimIndex === trimIdx && listingForTrim.oldPrice && (
@@ -205,10 +242,10 @@ export default function CarDetail() {
               <span className="text-2xl font-black tracking-tight text-white">{priceFa(trim.price)}</span>
             </div>
             <p className="mt-1 text-[11px] text-slate-500">قیمت بازار آزاد — حدود {faNum(trim.price)} تومان</p>
-            <a href="tel:+982191009100" className="btn-solid mt-4 w-full !rounded-xl !py-3">
+            <a href="tel:+982191009100" className="btn bg-white mt-4 w-full !rounded-2xl !py-3 text-slate-900 shadow-card transition hover:bg-slate-200 active:scale-[0.98]">
               📞 تماس با فروشنده
             </a>
-            <Link to={`/studio?car=${car.slug}`} className="btn-red mt-2 w-full !rounded-xl !py-3">
+            <Link to={`/studio?car=${car.slug}`} className="btn-primary mt-2 w-full !rounded-2xl !py-3">
               🎨 این ماشین را کاستوم کن
             </Link>
             <p className="mt-3 text-center text-[11px] leading-5 text-slate-500">
@@ -217,9 +254,9 @@ export default function CarDetail() {
           </div>
 
           {listingForTrim && (
-            <div className="card p-5">
+            <div className="panel p-5">
               <div className="flex items-center gap-3">
-                <span className="grid h-11 w-11 place-items-center rounded-full bg-white font-black text-slate-900">
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-accent font-black text-white">
                   {listingForTrim.seller.name.charAt(0)}
                 </span>
                 <div>
@@ -232,11 +269,11 @@ export default function CarDetail() {
               </div>
               <p className="mt-3 truncate text-xs text-slate-500">📍 {listingForTrim.seller.address}</p>
               <div className="mt-3 grid grid-cols-2 gap-2 text-center text-xs">
-                <div className="rounded-lg bg-white/[0.04] px-2 py-2">
+                <div className="rounded-xl bg-white/[0.04] px-2 py-2">
                   <p className="font-extrabold text-white">{listingForTrim.year}</p>
                   <p className="text-slate-500">سال ساخت</p>
                 </div>
-                <div className="rounded-lg bg-white/[0.04] px-2 py-2">
+                <div className="rounded-xl bg-white/[0.04] px-2 py-2">
                   <p className="font-extrabold text-white">{faNum(listingForTrim.km)} کیلومتر</p>
                   <p className="text-slate-500">کارکرد</p>
                 </div>
@@ -244,7 +281,7 @@ export default function CarDetail() {
             </div>
           )}
 
-          <div className="card p-5">
+          <div className="panel p-5">
             <h3 className="text-sm font-extrabold text-white">مشخصات کلی {car.name}</h3>
             <dl className="mt-3 space-y-2.5 text-sm">
               {car.summary.map((s) => (
@@ -260,7 +297,7 @@ export default function CarDetail() {
 
       {/* similar ads */}
       <section className="mt-12">
-        <h2 className="text-xl font-black tracking-tight text-white">آگهی‌های مشابه</h2>
+        <h2 className="font-display text-3xl text-white">آگهی‌های مشابه</h2>
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {similar.map((l) => (
             <ListingCard key={l.id} listing={l} />

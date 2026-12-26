@@ -5,9 +5,11 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Vazirmatn', 'Tahoma', 'Arial', 'sans-serif'],
+        display: ['Lalezar', 'Vazirmatn', 'Tahoma', 'sans-serif'],
       },
       colors: {
         ink: {
+          950: '#07090c',
           900: '#0a0c10',
           800: '#10141b',
           700: '#161b24',
@@ -15,13 +17,14 @@ export default {
           500: '#2a323f',
         },
         accent: {
-          DEFAULT: '#e63946',
-          soft: '#ff5a67',
-          gold: '#d4af37',
+          DEFAULT: '#ff6a00',
+          soft: '#ff8a3d',
+          deep: '#e05a00',
         },
       },
       boxShadow: {
-        glow: '0 0 40px -8px rgba(230,57,70,0.45)',
+        glow: '0 8px 32px -8px rgba(255,106,0,0.55)',
+        card: '0 18px 40px -18px rgba(0,0,0,0.65)',
       },
     },
   },

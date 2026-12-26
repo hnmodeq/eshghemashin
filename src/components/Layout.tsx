@@ -1,106 +1,73 @@
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
-import { cars } from '../data/cars'
+import type { ReactNode } from 'react'
+import { Link, NavLink } from 'react-router-dom'
 
-const NAV = [
-  { to: '/', label: 'خانه' },
-  { to: '/#listings', label: 'آگهی‌ها' },
-  { to: '/studio', label: 'استودیو کاستوم 🎨' },
-  { to: '/#contact', label: 'تماس با ما' },
-]
-
-export default function Layout() {
-  const { pathname } = useLocation()
-  useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [pathname])
-
-  const navCls = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg px-3 py-2 text-[13px] font-semibold transition sm:px-4 ${
-      isActive ? 'text-white' : 'text-slate-400 hover:text-white'
-    }`
-
+export default function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-full flex-col">
-      {/* header */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0a0e0c]/85 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+      {/* ===== header ===== */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink-900/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-base font-black text-white">
-              م
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent-deep text-xl shadow-glow">
+              🚗
             </span>
             <span className="leading-tight">
-              <span className="block text-[15px] font-black tracking-tight text-white">ملی‌اتو</span>
-              <span className="block text-[9px] font-medium tracking-[0.2em] text-slate-500">MELLI AUTO</span>
+              <span className="block font-display text-xl tracking-wide text-white">عشق ماشین</span>
+              <span className="block text-[10px] font-semibold text-slate-400">نمایشگاه ماشین‌های ملی</span>
             </span>
           </Link>
-          <nav className="flex items-center gap-1 sm:gap-2">
-            {NAV.map((n) => (
-              <NavLink key={n.to} to={n.to} end={n.to === '/'} className={navCls}>
-                {n.label}
-              </NavLink>
-            ))}
-            <span className="hidden pr-2 text-[12px] font-semibold text-slate-400 lg:inline">📞 ۰۲۱ - ۹۱۰۰ ۹۱۰۰</span>
+
+          <nav className="ms-4 hidden items-center gap-1 md:flex">
+            <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? '!bg-white/10 !text-white' : ''}`}>
+              خانه
+            </NavLink>
+            <a href="/#cars" className="nav-link">ماشین‌ها</a>
+            <a href="/#listings" className="nav-link">آگهی‌ها</a>
           </nav>
+
+          <Link to="/studio" className="btn-primary ms-auto !px-4 !py-2 text-sm">
+            🎨 استودیو کاستوم
+          </Link>
         </div>
       </header>
 
-      <main className="flex-1">
-        <Outlet />
-      </main>
+      {/* ===== main ===== */}
+      <main className="flex-1">{children}</main>
 
-      {/* footer */}
-      <footer id="contact" className="border-t border-white/10 bg-[#070a08]">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-4">
+      {/* ===== footer ===== */}
+      <footer className="border-t border-white/10 bg-ink-950">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-base font-black text-white">م</span>
-              <span className="text-lg font-black text-white">ملی‌اتو</span>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-deep text-lg">🚗</span>
+              <span className="font-display text-lg text-white">عشق ماشین</span>
             </div>
-            <p className="mt-4 text-[13px] leading-7 text-slate-500">
-              مرجع خرید و فروش ماشین‌های داخلی؛ با مشخصات کامل هر تیپ، تاریخچهٔ هر خودرو و استودیوی
-              سفارشی‌سازی آنلاین برای کاستوم‌بازها.
+            <p className="mt-3 max-w-sm text-[13px] leading-7 text-slate-400">
+              نمایشگاه آنلاین ماشین‌های ملی ایران — پژو ۲۰۷، پژو ۴۰۵، دنا پلاس و تارا؛
+              با عکس واقعی هر رنگ، مشخصات کامل و استودیوی کاستوم.
             </p>
           </div>
-
           <div>
-            <h3 className="text-[13px] font-bold text-white">دسترسی سریع</h3>
-            <ul className="mt-4 space-y-2.5 text-[13px] text-slate-500">
-              <li><Link to="/" className="transition hover:text-white">صفحه اصلی</Link></li>
-              <li><Link to="/#listings" className="transition hover:text-white">تازه‌ترین آگهی‌ها</Link></li>
-              <li><Link to="/studio" className="transition hover:text-white">استودیو سفارشی‌سازی</Link></li>
-              <li><Link to="/car/peugeot-405" className="transition hover:text-white">تاریخچه خودروها</Link></li>
+            <h4 className="text-sm font-extrabold text-white">دسترسی سریع</h4>
+            <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
+              <li><Link to="/" className="transition hover:text-accent-soft">خانه</Link></li>
+              <li><a href="/#cars" className="transition hover:text-accent-soft">ماشین‌ها</a></li>
+              <li><a href="/#listings" className="transition hover:text-accent-soft">آگهی‌های فروش</a></li>
+              <li><Link to="/studio" className="transition hover:text-accent-soft">استودیو کاستوم</Link></li>
             </ul>
           </div>
-
           <div>
-            <h3 className="text-[13px] font-bold text-white">خودروهای داخلی</h3>
-            <ul className="mt-4 space-y-2.5 text-[13px] text-slate-500">
-              {cars.map((c) => (
-                <li key={c.slug}>
-                  <Link to={`/car/${c.slug}`} className="transition hover:text-white">
-                    {c.name} — مشخصات و تاریخچه
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-[13px] font-bold text-white">تماس با ما</h3>
-            <ul className="mt-4 space-y-2.5 text-[13px] leading-6 text-slate-500">
-              <li>📍 تهران، خیابان ولیعصر، بالاتر از پارک ساعی، پلاک ۲۴۱۵</li>
-              <li>📞 <a href="tel:+982191009100" className="transition hover:text-white">۰۲۱ - ۹۱۰۰ ۹۱۰۰</a></li>
-              <li>✉️ info@melliauto.ir</li>
-              <li>🕘 شنبه تا پنجشنبه، ۹ صبح تا ۹ شب</li>
+            <h4 className="text-sm font-extrabold text-white">ماشین‌ها</h4>
+            <ul className="mt-3 space-y-2 text-[13px] text-slate-400">
+              <li><Link to="/car/peugeot-207" className="transition hover:text-accent-soft">پژو ۲۰۷</Link></li>
+              <li><Link to="/car/peugeot-405" className="transition hover:text-accent-soft">پژو ۴۰۵</Link></li>
+              <li><Link to="/car/dena-plus" className="transition hover:text-accent-soft">دنا پلاس</Link></li>
+              <li><Link to="/car/tara" className="transition hover:text-accent-soft">تارا</Link></li>
             </ul>
           </div>
         </div>
-        <div className="border-t border-white/5">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-[11px] text-slate-600 sm:px-6">
-            <p>© ۱۴۰۵ ملی‌اتو — تمامی حقوق محفوظ است.</p>
-            <p>همه قیمت‌ها به تومان • ساخته‌شده با علاقه در ایران 🇮🇷</p>
-          </div>
+        <div className="border-t border-white/5 py-4 text-center text-[12px] text-slate-500">
+          عشق ماشین ❤️ — قیمت‌ها حدود بازار آزادند؛ معامله را پس از کارشناسی حضوری انجام دهید.
         </div>
       </footer>
     </div>

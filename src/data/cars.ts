@@ -127,7 +127,7 @@ const PAINT_DEFS = [
   { id: 'titanium', name: 'نقره‌ای تیتانیوم', hex: '#8f979f' },
 ]
 function paintPhotos(slug: string): CarColor[] {
-  return PAINT_DEFS.map((p) => ({ ...p, src: `/cars/${slug}-${p.id}.png` }))
+  return PAINT_DEFS.map((p) => ({ ...p, src: `/cars/photos/${slug}-${p.id}.jpg` }))
 }
 
 // ===== The cars =====
