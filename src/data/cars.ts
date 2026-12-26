@@ -124,7 +124,7 @@ export const cars: Car[] = [
     geo: { aspect: 2.0834, rear: { x: 0.185, y: 0.7146 }, front: { x: 0.788, y: 0.7146 }, tireR: 0.07, windows: { x: 0.245, y: 0.1771, w: 0.4, h: 0.25 } },
     side: {
       src: '/cars/peugeot-207-side.png', mask: '/cars/peugeot-207-mask.png', glass: '/cars/peugeot-207-glass.png',
-      geo: { aspect: 1.5126, rear: { x: 0.3104, y: 0.5929 }, front: { x: 0.6867, y: 0.5929 }, tireR: 0.0437, windows: { x: 0.3478, y: 0.3498, w: 0.2497, h: 0.1132 }, p5: 19.8, p95: 156.8 },
+      geo: { aspect: 2.0834, rear: { x: 0.1841, y: 0.7294 }, front: { x: 0.7896, y: 0.7294 }, tireR: 0.0728, windows: { x: 0.1294, y: 0.2014, w: 0.4556, h: 0.1831 }, p5: 24.0, p95: 172.0 }
     },
     colorways: [
       { id: 'red', name: 'قرمز براق', src: '/cars/peugeot-207.jpg', finish: 'gloss' },
@@ -228,7 +228,7 @@ export const cars: Car[] = [
     geo: { aspect: 2.5006, rear: { x: 0.234, y: 0.7125 }, front: { x: 0.795, y: 0.7125 }, tireR: 0.065, windows: { x: 0.26, y: 0.1375, w: 0.385, h: 0.2375 } },
     side: {
       src: '/cars/peugeot-405-side.png', mask: '/cars/peugeot-405-mask.png', glass: '/cars/peugeot-405-glass.png',
-      geo: { aspect: 1.5385, rear: { x: 0.3122, y: 0.5883 }, front: { x: 0.6843, y: 0.5883 }, tireR: 0.0430, windows: { x: 0.3294, y: 0.3542, w: 0.2555, h: 0.0967 }, p5: 78.1, p95: 242.9 },
+      geo: { aspect: 2.5006, rear: { x: 0.2314, y: 0.7131 }, front: { x: 0.7983, y: 0.7131 }, tireR: 0.0625, windows: { x: 0.2676, y: 0.2076, w: 0.3721, h: 0.1526 }, p5: 12.0, p95: 243.0 }
     },
     colorways: [
       { id: 'silver', name: 'نقره‌ای', src: '/cars/peugeot-405.jpg', finish: 'gloss' },
@@ -332,7 +332,7 @@ export const cars: Car[] = [
     geo: { aspect: 2.5397, rear: { x: 0.237, y: 0.7757 }, front: { x: 0.771, y: 0.7757 }, tireR: 0.063, windows: { x: 0.285, y: 0.25, w: 0.355, h: 0.1714 } },
     side: {
       src: '/cars/dena-plus-side.png', mask: '/cars/dena-plus-mask.png', glass: '/cars/dena-plus-glass.png',
-      geo: { aspect: 1.5190, rear: { x: 0.3060, y: 0.5873 }, front: { x: 0.6952, y: 0.5873 }, tireR: 0.0460, windows: { x: 0.3411, y: 0.3579, w: 0.2587, h: 0.0747 }, p5: 115.4, p95: 242.1 },
+      geo: { aspect: 2.5397, rear: { x: 0.2368, y: 0.7965 }, front: { x: 0.7728, y: 0.8002 }, tireR: 0.0607, windows: { x: 0.2949, y: 0.2754, w: 0.3199, h: 0.0999 }, p5: 52.0, p95: 242.0 }
     },
     colorways: [
       { id: 'white', name: 'سفید', src: '/cars/dena-plus.jpg', finish: 'gloss' },
@@ -436,7 +436,7 @@ export const cars: Car[] = [
     geo: { aspect: 2.1741, rear: { x: 0.232, y: 0.7609 }, front: { x: 0.788, y: 0.7609 }, tireR: 0.063, windows: { x: 0.295, y: 0.25, w: 0.34, h: 0.1957 } },
     side: {
       src: '/cars/tara-side.png', mask: '/cars/tara-mask.png', glass: '/cars/tara-glass.png',
-      geo: { aspect: 1.5152, rear: { x: 0.3116, y: 0.5916 }, front: { x: 0.6862, y: 0.5916 }, tireR: 0.0425, windows: { x: 0.3539, y: 0.3517, w: 0.2290, h: 0.0919 }, p5: 44.7, p95: 181.7 },
+      geo: { aspect: 2.1741, rear: { x: 0.2305, y: 0.7633 }, front: { x: 0.7905, y: 0.7643 }, tireR: 0.0659, windows: { x: 0.2246, y: 0.2781, w: 0.4062, h: 0.1274 }, p5: 20.0, p95: 179.0 }
     },
     colorways: [
       { id: 'gray', name: 'خاکستری متالیک', src: '/cars/tara.jpg', finish: 'metallic' },
