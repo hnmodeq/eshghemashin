@@ -8,6 +8,9 @@ export interface CarColor {
   id: string
   name: string
   hex: string
+  // Real factory-color photo (pre-baked PNG of the studio side shot).
+  // Clicking a color swaps the photo — no live repaint.
+  src?: string
 }
 
 export interface Trim {
@@ -114,6 +117,19 @@ const C = {
   gold: { id: 'gold', name: 'طلایی', hex: '#caa24a' },
 }
 
+// ===== Real factory paints (one photo per color per car) =====
+// Colors offered by IKCO for these cars: white / ebony black / titanium silver.
+// Each src is a pre-baked PNG of the same studio side photo in that color,
+// calibrated against real photos of the cars in those colors.
+const PAINT_DEFS = [
+  { id: 'white', name: 'سفید', hex: C.white.hex },
+  { id: 'black', name: 'مشکی آبنوس', hex: '#17181c' },
+  { id: 'titanium', name: 'نقره‌ای تیتانیوم', hex: '#8f979f' },
+]
+function paintPhotos(slug: string): CarColor[] {
+  return PAINT_DEFS.map((p) => ({ ...p, src: `/cars/${slug}-${p.id}.png` }))
+}
+
 // ===== The cars =====
 export const cars: Car[] = [
   {
@@ -152,7 +168,7 @@ export const cars: Car[] = [
       { label: 'موتور', value: 'TU5 ۱.۶ لیتری' },
       { label: 'تولید در ایران', value: '۱۳۹۱ تاکنون' },
     ],
-    colors: [C.white, C.black, C.silver, C.gray, C.red, C.blue, C.green, C.orange],
+    colors: paintPhotos('peugeot-207'),
     rims: ['five', 'sport', 'multi', 'mesh', 'turbine'],
     rimColors: ['silver', 'black', 'bronze', 'red'],
     trims: [
@@ -256,7 +272,7 @@ export const cars: Car[] = [
       { label: 'موتور', value: 'XU7 / TU5' },
       { label: 'تولید در ایران', value: '۱۳۶۹ تاکنون' },
     ],
-    colors: [C.white, C.black, C.silver, C.gray, C.blue, C.wine, C.red],
+    colors: paintPhotos('peugeot-405'),
     rims: ['five', 'sport', 'multi', 'mesh', 'turbine'],
     rimColors: ['silver', 'black', 'bronze'],
     trims: [
@@ -360,7 +376,7 @@ export const cars: Car[] = [
       { label: 'موتور', value: 'EF7 ۱.۷ لیتری' },
       { label: 'تولید', value: '۱۳۹۲ تاکنون' },
     ],
-    colors: [C.white, C.black, C.silver, C.gray, C.blue, C.bronze, C.red, C.wine],
+    colors: paintPhotos('dena-plus'),
     rims: ['five', 'sport', 'multi', 'mesh', 'turbine'],
     rimColors: ['silver', 'black', 'bronze', 'red'],
     trims: [
@@ -464,7 +480,7 @@ export const cars: Car[] = [
       { label: 'موتور', value: 'EC5 / TU5 ۱.۶ لیتری' },
       { label: 'تولید', value: '۱۳۹۹ تاکنون' },
     ],
-    colors: [C.white, C.black, C.silver, C.gray, C.blue, C.orange, C.green, C.bronze],
+    colors: paintPhotos('tara'),
     rims: ['five', 'sport', 'multi', 'mesh', 'turbine'],
     rimColors: ['silver', 'black', 'bronze', 'red'],
     trims: [
@@ -577,10 +593,8 @@ export const STUDIO_RIMS: StudioRim[] = [
   { id: 'turbine', name: 'توربین مشکی مات', note: 'پره‌های چرخان مدرن', src: '/rims/turbine.png', price: 37_000_000 },
 ]
 
-// every factory-style paint used across the cars (deduplicated by hex)
-const _paintSeen = new Map<string, CarColor>()
-cars.forEach((c) => c.colors.forEach((col) => { if (!_paintSeen.has(col.hex)) _paintSeen.set(col.hex, col) }))
-export const ALL_PAINTS: CarColor[] = [..._paintSeen.values()]
+// the three factory paints shared by all cars (UI uses per-car paintPhotos)
+export const ALL_PAINTS: CarColor[] = PAINT_DEFS.map((p) => ({ ...p }))
 
 // ===== Listings (آگهی‌های فروش — به سبک سایت مرجع) =====
 export type ListingTag = 'new' | 'featured' | 'drop' | 'lowkm' | '360'

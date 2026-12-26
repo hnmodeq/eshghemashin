@@ -1,8 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { cars, getCar, listings, priceFa, faNum } from '../data/cars'
 import ListingCard from '../components/ListingCard'
-import PaintedCar from '../components/PaintedCar'
+import CarPaintPhoto, { preloadPaints } from '../components/CarPaintPhoto'
 
 const SPECS: { key: keyof (typeof cars)[0]['trims'][0]; label: string }[] = [
   { key: 'engine', label: 'موتور' },
@@ -28,6 +28,7 @@ export default function CarDetail() {
   )
   const [trimIdx, setTrimIdx] = useState(initialTrim)
   const [paintIdx, setPaintIdx] = useState(0)
+  useEffect(() => { if (car) preloadPaints(car) }, [car])
 
   const relatedListings = useMemo(
     () => (car ? listings.filter((l) => l.carSlug === car.slug) : []),
@@ -39,9 +40,6 @@ export default function CarDetail() {
   const trim = car.trims[trimIdx]
   const listingForTrim = relatedListings.find((l) => l.trimIndex === trimIdx) ?? relatedListings[0]
   const paint = car.colors[paintIdx] ?? car.colors[0]
-  const finishCw = car.colorways[paintIdx] ?? car.colorways[0]
-  const paintGloss = finishCw.finish === 'matte' ? 0.1 : finishCw.finish === 'metallic' ? 0.5 : 0.82
-  const paintMetallic = finishCw.finish === 'metallic' ? 0.7 : 0.12
   const similar = listings.filter((l) => l.carSlug !== car.slug).slice(0, 3)
 
   return (
@@ -78,10 +76,10 @@ export default function CarDetail() {
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
         {/* ===== main column ===== */}
         <div className="space-y-6">
-          {/* live repaintable side cutout */}
+          {/* real factory-color photo (PNG swap) */}
           <div className="card overflow-hidden">
             <div className="relative">
-              <PaintedCar car={car} hex={paint.hex} gloss={paintGloss} metallic={paintMetallic} />
+              <CarPaintPhoto car={car} src={paint.src ?? car.side.src} />
               <span className="absolute right-4 top-4 rounded-md bg-black/55 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
                 {paint.name}
               </span>
@@ -104,7 +102,7 @@ export default function CarDetail() {
                 رنگ بدنه: <b className="text-slate-200">{paint.name}</b>
               </span>
               <Link to={`/studio?car=${car.slug}`} className="btn-outline ms-auto !py-1.5 !text-[12px]">
-                🎨 امتحان با پالت رنگ در استودیو ←
+                🎨 مشاهده رنگ‌ها در استودیو ←
               </Link>
             </div>
           </div>
